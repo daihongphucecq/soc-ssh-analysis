@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# never commit real auth logs (your own IPs / usernames are sensitive)
+*.log
+!sample/auth.sample.log
+.DS_Store

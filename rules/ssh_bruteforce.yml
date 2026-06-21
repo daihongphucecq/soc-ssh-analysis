@@ -1,0 +1,48 @@
+# Base event + correlation. The base rule matches a single failed SSH
+# password auth; the correlation flags a burst from one source IP.
+title: SSH failed password authentication
+id: 6e2b1c4a-9f3d-4a71-bc10-5d2e7f1a0c01
+name: ssh_failed_password
+status: experimental
+description: A single failed SSH password authentication (OpenSSH).
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+author: Dai Hong Phuc
+date: 2026/06/22
+logsource:
+  product: linux
+  service: sshd
+detection:
+  failed_password:
+    message|contains: 'Failed password for'
+  condition: failed_password
+falsepositives:
+  - A user mistyping their password
+level: informational
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+---
+title: SSH brute-force - burst of failed logins from one source
+id: 6e2b1c4a-9f3d-4a71-bc10-5d2e7f1a0c02
+status: experimental
+description: >
+  A single source IP producing many failed SSH password authentications in a
+  short window - the signature of automated password guessing. Observed at high
+  volume against my own server (one source network reached 62,798 attempts).
+correlation:
+  type: event_count
+  rules:
+    - ssh_failed_password
+  group-by:
+    - src_ip
+  timespan: 5m
+  condition:
+    gte: 20
+falsepositives:
+  - Misconfigured automation/CI authenticating with a stale credential
+  - Vulnerability scanners or uptime checks probing port 22
+level: high
+tags:
+  - attack.credential-access
+  - attack.t1110.001
